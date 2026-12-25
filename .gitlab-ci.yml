@@ -1,0 +1,45 @@
+
+stages:
+  - test
+  - build
+  - push
+
+variables:
+  TCR_REGISTRY: "ccr.ccs.tencentyun.com"
+  TCR_IMAGE: "ccr.ccs.tencentyun.com/devops-learn/hello-devops"
+
+go-test:
+  stage: test
+  image: golang:1.24
+  tags:
+    - docker
+  script:
+    - go version
+    - go test -v ./...
+
+go-build:
+  stage: build
+  image: golang:1.24
+  tags:
+    - docker
+  script:
+    - go version
+    - go build -o bin/server ./cmd/server
+  artifacts:
+    paths:
+      - bin/server
+    expire_in: 1 week
+
+docker-push:
+  stage: push
+  image: docker:cli
+  tags:
+    - docker
+  script:
+    - echo "$TCR_PASSWORD" | docker login "$TCR_REGISTRY" -u "$TCR_USERNAME" --password-stdin
+    - docker build -t "$TCR_IMAGE:$CI_COMMIT_SHORT_SHA" .
+    - docker push "$TCR_IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker tag "$TCR_IMAGE:$CI_COMMIT_SHORT_SHA" "$TCR_IMAGE:latest"
+    - docker push "$TCR_IMAGE:latest"
+  only:
+    - main
