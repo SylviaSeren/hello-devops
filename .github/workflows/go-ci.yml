@@ -1,0 +1,57 @@
+
+name: Go CI
+
+# 触发条件
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+# 执行权限
+permissions:
+  contents: read
+
+jobs:
+  # Job 1：运行单元测试
+  test:
+    name: Go Test
+    runs-on: ubuntu-latest
+
+    steps:
+      # 获取 GitHub 仓库代码
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 安装 Go 环境
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      # 下载依赖
+      - name: Download dependencies
+        run: go mod download
+
+      # 执行测试
+      - name: Run tests
+        run: go test -v ./...
+
+  # Job 2：编译 Go 项目
+  build:
+    name: Go Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build application
+        run: go build ./...
